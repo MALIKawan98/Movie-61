@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Awesome Movie Collection</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- Global Styles & Variables --- */
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --accent-color: #ffc107;
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+            --light-gray: #f8f9fa;
+            --medium-gray: #ced4da;
+            --dark-gray: #343a40;
+            --text-color: #333;
+            --header-bg: #28a745; /* Green header for user side */
+            --footer-bg: #343a40;
+            --card-bg: #ffffff;
+            --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            --btn-gradient-start: #ffc107; /* Yellow/Orange for download */
+            --btn-gradient-end: #ff9800;
+            --hover-gradient-start: #e0a800;
+            --hover-gradient-end: #d58500;
+            --banner-bg: #e0f7fa; /* Light cyan for banners */
+            --banner-border: #00bcd4;
+            --banner-text-color: #00796b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.7;
+            background-color: var(--light-gray);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--dark-gray);
+            margin-bottom: 1rem;
+            line-height: 1.4;
+        }
+        h1 { font-size: 2.5rem; }
+        h2 { font-size: 2rem; text-align: center; color: var(--header-bg); }
+        h3 { font-size: 1.6rem; }
+        h4 { font-size: 1.2rem; }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-block; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; font-size: 1rem; font-weight: 600; color: white;
+            background-image: linear-gradient(to right, var(--btn-gradient-start), var(--btn-gradient-end));
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-position 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3); /* Accent color shadow */
+            text-decoration: none;
+        }
+        .btn:hover {
+            transform: translateY(-3px); box-shadow: 0 8px 25px rgba(255, 193, 7, 0.4); background-position: right center;
+        }
+        .download-btn {
+            width: 100%; text-align: center; font-size: 1.1rem; border-radius: 5px;
+            box-shadow: 0 5px 18px rgba(255, 152, 0, 0.35);
+        }
+        .download-btn:hover {
+            box-shadow: 0 10px 25px rgba(255, 152, 0, 0.45); transform: translateY(-3px);
+        }
+
+        /* --- Header --- */
+        header { background-color: var(--header-bg); color: white; padding: 20px 0; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+        header h1 { color: white; margin-bottom: 0; font-size: 2.2rem; }
+
+        /* --- User Panel Section --- */
+        #user-panel {
+            background-color: var(--card-bg); padding: 40px; border-radius: 10px; box-shadow: var(--card-shadow); margin-top: 30px;
+        }
+        #user-panel h2 { color: var(--header-bg); margin-bottom: 30px; }
+
+        /* Movie List (User) - Grid Layout */
+        #movie-list-user {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 30px;
+        }
+
+        .movie-card {
+            background-color: var(--card-bg); border-radius: 10px; box-shadow: var(--card-shadow); overflow: hidden;
+            display: flex; flex-direction: column; transition: transform 0.3s ease, box-shadow 0.3s ease; position: relative;
+        }
+        .movie-card:hover {
+            transform: translateY(-8px); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .movie-card img {
+            width: 100%; height: 300px; object-fit: cover; display: block;
+        }
+
+        .movie-card-content {
+            padding: 20px; flex-grow: 1; display: flex; flex-direction: column;
+        }
+
+        .movie-card-content h3 {
+            font-size: 1.4rem; margin-bottom: 12px; color: var(--dark-gray);
+        }
+
+        .movie-card-content p {
+            font-size: 1rem; color: #555; margin-bottom: 20px; flex-grow: 1; max-height: 100px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical;
+        }
+
+        /* --- Banner/Ad Slot Styling --- */
+        .banner-ad-slot {
+            background-color: var(--banner-bg); border: 2px dashed var(--banner-border);
+            border-radius: 8px; padding: 25px; text-align: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            min-height: 200px; /* Placeholder height */
+            box-shadow: inset 0 0 15px rgba(0, 188, 212, 0.2);
+            margin: 20px 0;
+            grid-column: 1 / -1; /* Span across all columns */
+        }
+        .banner-ad-slot.admin-managed {
+            background-color: var(--banner-bg);
+            border: 2px dashed var(--banner-border);
+            cursor: pointer;
+        }
+        .banner-ad-slot h4 {
+            color: var(--banner-text-color); margin-bottom: 10px; font-size: 1.3rem;
+        }
+        .banner-ad-slot p {
+            font-size: 0.95rem; color: #555; font-style: italic;
+        }
+        .banner-ad-slot img {
+            max-width: 100%; max-height: 150px; height: auto; object-fit: contain; border-radius: 5px; margin-top: 10px;
+        }
+        /* Styling for the link within the banner */
+        .banner-ad-slot a {
+            color: var(--primary-color); text-decoration: underline; font-weight: 500;
+        }
+
+
+        /* --- Footer --- */
+        footer {
+            background-color: var(--footer-bg); color: white; padding: 25px 0; margin-top: auto;
+        }
+        footer p { margin-bottom: 0; opacity: 0.8; }
+
+        /* --- Loading Message --- */
+        .loading-message {
+            text-align: center; font-size: 1.3rem; color: var(--secondary-color);
+            margin-top: 40px; padding: 20px; font-style: italic;
+        }
+
+        /* --- Desktop Mode Prompt Overlay --- */
+        #desktop-prompt-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(42, 51, 59, 0.95); color: white;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 1000;
+            text-align: center; padding: 20px;
+            font-family: 'Montserrat', sans-serif;
+            visibility: hidden; opacity: 0;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+        #desktop-prompt-overlay.visible { visibility: visible; opacity: 1; }
+        #desktop-prompt-overlay h2 { color: white; font-size: 2.5rem; margin-bottom: 20px; }
+        #desktop-prompt-overlay p { font-size: 1.2rem; margin-bottom: 30px; max-width: 600px; }
+        #desktop-prompt-overlay .btn {
+            background-image: linear-gradient(to right, #28a745, #218838); /* Green for "OK" */
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4); font-size: 1.2rem; padding: 15px 30px;
+        }
+        #desktop-prompt-overlay .btn:hover {
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.5); transform: translateY(-4px);
+        }
+
+        /* --- Responsive Adjustments --- */
+        @media (max-width: 992px) {
+            h1 { font-size: 2.2rem; } h2 { font-size: 1.8rem; } h3 { font-size: 1.4rem; }
+            .movie-card img { height: 270px; }
+            .banner-ad-slot { min-height: 180px; }
+        }
+        @media (max-width: 768px) {
+            #user-panel { padding: 30px; }
+            #movie-list-user { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px; }
+            #desktop-prompt-overlay h2 { font-size: 2rem; }
+            #desktop-prompt-overlay p { font-size: 1.1rem; }
+        }
+        @media (max-width: 576px) {
+            h1 { font-size: 2rem; } header h1 { font-size: 1.8rem; }
+            .btn, .download-btn { padding: 10px 20px; font-size: 0.9rem; }
+            .download-btn { font-size: 1rem; }
+            #movie-list-user { grid-template-columns: 1fr; gap: 20px; }
+            .movie-card img { height: 280px; }
+            #user-panel { padding: 25px; }
+            .banner-ad-slot { min-height: 160px; padding: 20px; }
+            #desktop-prompt-overlay h2 { font-size: 1.8rem; }
+            #desktop-prompt-overlay p { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Desktop Mode Prompt Overlay -->
+    <div id="desktop-prompt-overlay">
+        <h2>Please Use Desktop Mode</h2>
+        <p>This website is optimized for desktop viewing. For the best experience, please switch your browser to Desktop Site mode.</p>
+        <button id="dismiss-prompt-btn" class="btn">OK, I Understand</button>
+    </div>
+
+    <header>
+        <div class="container">
+            <h1>Your Movie Hub</h1>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section id="user-panel">
+                <h2>Discover Our Collection</h2>
+                <div id="movie-list-user">
+                    <p class="loading-message">Loading movies for you...</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023-2024 Your Movie App. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // Firebase Configuration - UPDATED
+        const firebaseConfig = {
+            apiKey: "AIzaSyCoFDfCGbPpxT0ZOAICoqOyxW_qxn3rUl4",
+            authDomain: "movies-web-site-e69c7.firebaseapp.com",
+            databaseURL: "https://movies-web-site-e69c7-default-rtdb.firebaseio.com",
+            projectId: "movies-web-site-e69c7",
+            storageBucket: "movies-web-site-e69c7.firebasestorage.app",
+            messagingSenderId: "541854385779",
+            appId: "1:541854385779:web:61c8dc1a5348e374744c06",
+            measurementId: "G-D0WNK7RZ6P"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+
+        // DOM References
+        const movieListUser = document.getElementById('movie-list-user');
+        const desktopPromptOverlay = document.getElementById('desktop-prompt-overlay');
+        const dismissPromptBtn = document.getElementById('dismiss-prompt-btn');
+
+        const database = firebase.database();
+
+        let allMovies = []; // Store all movies to help with banner insertion
+        let allBanners = []; // Store all banners
+
+        // --- User Panel Logic ---
+
+        function checkDeviceAndShowPrompt() {
+            const isMobile = window.innerWidth < 768;
+            if (isMobile) {
+                desktopPromptOverlay.classList.add('visible');
+            } else {
+                desktopPromptOverlay.classList.remove('visible');
+                // Load content only if prompt is not visible
+                if (allMovies.length === 0) { // Load only if not already loaded
+                   fetchUserMovieCards();
+                }
+            }
+        }
+
+        dismissPromptBtn.addEventListener('click', () => {
+            desktopPromptOverlay.classList.remove('visible');
+            fetchUserMovieCards();
+        });
+
+        function fetchUserMovieCards() {
+            movieListUser.innerHTML = '<p class="loading-message">Loading movies for you...</p>';
+            const moviesRef = database.ref('movies');
+            const bannersRef = database.ref('banners').orderByChild('position');
+
+            // Fetch movies first
+            moviesRef.on('value', (moviesSnapshot) => {
+                allMovies = [];
+                if (moviesSnapshot.exists()) {
+                    moviesSnapshot.forEach((childSnapshot) => {
+                        allMovies.push({ key: childSnapshot.key, ...childSnapshot.val() });
+                    });
+                    // Sort movies by their custom ID if needed, or assume they are added in desired order
+                    // For banner insertion, we need them sorted by position
+                    // Assuming movie IDs are not ordered, let's try to fetch and then render with banners
+                }
+
+                // Then fetch banners
+                bannersRef.on('value', (bannersSnapshot) => {
+                    allBanners = [];
+                    if (bannersSnapshot.exists()) {
+                        bannersSnapshot.forEach((childSnapshot) => {
+                            allBanners.push({ key: childSnapshot.key, ...childSnapshot.val() });
+                        });
+                    }
+                    renderContentWithBanners(); // Render everything once both are fetched
+                }, (error) => {
+                    console.error("Error fetching banners:", error);
+                    movieListUser.innerHTML = '<p class="loading-message">Failed to load content.</p>';
+                });
+
+            }, (error) => {
+                console.error("Error fetching movies:", error);
+                movieListUser.innerHTML = '<p class="loading-message">Failed to load movies.</p>';
+            });
+        }
+
+        function renderContentWithBanners() {
+            movieListUser.innerHTML = ''; // Clear previous content
+
+            if (allMovies.length === 0 && allBanners.length === 0) {
+                movieListUser.innerHTML = '<p class="loading-message">No movies or banners available. Check back soon!</p>';
+                return;
+            }
+
+            let movieIndex = 0;
+            let bannerIndex = 0;
+
+            // Iterate up to the total number of items (movies + banners)
+            // We need to render items in order. A combined list might be better.
+            // Let's assume we render movies sequentially and insert banners at specific points.
+
+            // Sort movies by their key/ID if order matters, otherwise rely on Firebase's retrieval order.
+            // For banner insertion, it's crucial that movies are ordered. If movie IDs are not sequential,
+            // we might need to add an 'order' field to movies. For now, assume retrieval order is fine.
+
+            while (movieIndex < allMovies.length || bannerIndex < allBanners.length) {
+                // Check if it's time to insert a banner
+                let bannerToInsert = null;
+                if (bannerIndex < allBanners.length) {
+                    const currentBanner = allBanners[bannerIndex];
+                    // Insert banner if current movie index matches banner's position
+                    if (movieIndex === currentBanner.position) { // Position is 1-based, index is 0-based
+                        bannerToInsert = createBannerAdSlot(currentBanner);
+                        bannerIndex++;
+                    }
+                }
+
+                // Add banner if it needs to be inserted before the current movie
+                if (bannerToInsert) {
+                    movieListUser.appendChild(bannerToInsert);
+                }
+
+                // Add the next movie if available
+                if (movieIndex < allMovies.length) {
+                    const movie = allMovies[movieIndex];
+                    const movieCardElement = createUserMovieCardElement(movie);
+                    movieListUser.appendChild(movieCardElement);
+                    movieIndex++;
+                }
+
+                // If we just added a movie, check again if a banner should be inserted AFTER it
+                // This logic becomes complex. A simpler approach is to iterate through all possible render slots.
+                // Let's simplify: If we added a movie, AND there's a banner due at this movie's position, insert it.
+                // Re-check banner condition after adding the movie
+                if (movieIndex <= allMovies.length && bannerIndex < allBanners.length) {
+                    const currentBanner = allBanners[bannerIndex];
+                    if (movieIndex === currentBanner.position) {
+                        const bannerElement = createBannerAdSlot(currentBanner);
+                        movieListUser.appendChild(bannerElement);
+                        bannerIndex++;
+                    }
+                }
+
+                // Break loop if no more items to process
+                if (movieIndex >= allMovies.length && bannerIndex >= allBanners.length) {
+                    break;
+                }
+            }
+             // This insertion logic is tricky. A simpler way:
+             // Render all movies, then loop through banners and insert them at their respective movieIndex points.
+        }
+
+        // Simpler rendering logic: Render all movies, then intersperse banners
+        function renderContent() {
+            movieListUser.innerHTML = ''; // Clear existing
+
+            if (allMovies.length === 0 && allBanners.length === 0) {
+                movieListUser.innerHTML = '<p class="loading-message">No movies or banners available. Check back soon!</p>';
+                return;
+            }
+
+            let movieCounter = 0;
+            const movieElements = allMovies.map(movie => createUserMovieCardElement(movie));
+            const bannerElements = allBanners.map(banner => createBannerAdSlot(banner));
+
+            let movieElementIndex = 0;
+            let bannerElementIndex = 0;
+
+            // Combine and sort by position
+            const combinedItems = [];
+            allMovies.forEach(movie => {
+                combinedItems.push({ type: 'movie', data: movie });
+            });
+            allBanners.forEach(banner => {
+                combinedItems.push({ type: 'banner', data: banner });
+            });
+
+            // Sort combined items. Movies don't have an explicit order field,
+            // so we'll insert banners based on movieIndex.
+            // Let's use a simpler approach: render movies, then loop through banners and insert them.
+
+            let i = 0; // Index for movies
+            let j = 0; // Index for banners
+            let renderedItemCount = 0; // Count of items rendered so far (movies + banners)
+
+            while (i < allMovies.length || j < allBanners.length) {
+                // Determine the next insertion point.
+                // If a banner's position matches the current movie count, insert it.
+                let insertBanner = null;
+                if (j < allBanners.length && allBanners[j].position === renderedItemCount) {
+                    insertBanner = createBannerAdSlot(allBanners[j]);
+                    j++;
+                }
+
+                if (insertBanner) {
+                    movieListUser.appendChild(insertBanner);
+                    renderedItemCount++; // Increment count because we inserted a banner
+                }
+
+                if (i < allMovies.length) {
+                    const movie = allMovies[i];
+                    const movieCardElement = createUserMovieCardElement(movie);
+                    movieListUser.appendChild(movieCardElement);
+                    i++;
+                    renderedItemCount++; // Increment count because we inserted a movie
+                } else if (!insertBanner && j >= allBanners.length) { // If no more movies AND no banner inserted, break
+                    break;
+                }
+            }
+             // This is still complicated. The most reliable way is to fetch everything,
+             // then build a single array of items (movies + banners) and render them.
+        }
+
+
+        // Corrected Rendering Logic: Fetch all data, then build a list of items (movies & banners) and render them.
+        function initializePageContent() {
+            movieListUser.innerHTML = '<p class="loading-message">Loading content...</p>';
+            const moviesRef = database.ref('movies');
+            const bannersRef = database.ref('banners').orderByChild('position'); // Fetch banners ordered by position
+
+            let moviesData = [];
+            let bannersData = [];
+            let moviesLoaded = false;
+            let bannersLoaded = false;
+
+            // Fetch Movies
+            moviesRef.on('value', (snapshot) => {
+                moviesData = [];
+                if (snapshot.exists()) {
+                    snapshot.forEach((child) => {
+                        moviesData.push({ ...child.val(), key: child.key, type: 'movie' });
+                    });
+                    // Optional: Sort movies if they need a specific order not provided by Firebase retrieval
+                    // moviesData.sort((a, b) => a.id.localeCompare(b.id)); // Example: sort by custom ID
+                }
+                moviesLoaded = true;
+                renderCombinedContent(moviesData, bannersData, moviesLoaded, bannersLoaded);
+            }, (error) => {
+                console.error("Error fetching movies:", error);
+                moviesLoaded = true; // Mark as loaded to prevent infinite loop
+                renderCombinedContent(moviesData, bannersData, moviesLoaded, bannersLoaded); // Try rendering with what we have
+            });
+
+            // Fetch Banners
+            bannersRef.on('value', (snapshot) => {
+                bannersData = [];
+                if (snapshot.exists()) {
+                    snapshot.forEach((child) => {
+                        bannersData.push({ ...child.val(), key: child.key, type: 'banner' });
+                    });
+                }
+                bannersLoaded = true;
+                renderCombinedContent(moviesData, bannersData, moviesLoaded, bannersLoaded);
+            }, (error) => {
+                console.error("Error fetching banners:", error);
+                bannersLoaded = true; // Mark as loaded
+                renderCombinedContent(moviesData, bannersData, moviesLoaded, bannersLoaded);
+            });
+        }
+
+        function renderCombinedContent(movies, banners, moviesLoaded, bannersLoaded) {
+            if (!moviesLoaded || !bannersLoaded) return; // Wait for both to load
+
+            movieListUser.innerHTML = ''; // Clear loading message
+
+            if (movies.length === 0 && banners.length === 0) {
+                movieListUser.innerHTML = '<p class="loading-message">No movies or banners available. Check back soon!</p>';
+                return;
+            }
+
+            const itemsToRender = [];
+            let movieIdx = 0;
+            let bannerIdx = 0;
+
+            // Iterate through all potential slots, deciding whether to insert a movie or banner
+            // The highest possible slot number is movie.length + banner.length (roughly)
+            // We need to render a total number of items. Let's assume max of 100 slots for simplicity.
+            // Or better, loop until we've rendered all movies and all banners.
+
+            let currentItemIndex = 0; // Tracks the render order position
+
+            while(movieIdx < movies.length || bannerIdx < banners.length) {
+                let bannerToInsert = null;
+                // Check if the current item index matches the position of the next banner
+                if (bannerIdx < banners.length && banners[bannerIdx].position === currentItemIndex) {
+                    bannerToInsert = createBannerAdSlot(banners[bannerIdx]);
+                    bannerIdx++;
+                }
+
+                if (bannerToInsert) {
+                    movieListUser.appendChild(bannerToInsert);
+                    currentItemIndex++; // Increment render position for the banner
+                }
+
+                if (movieIdx < movies.length) {
+                    const movieCard = createUserMovieCardElement(movies[movieIdx]);
+                    movieListUser.appendChild(movieCard);
+                    movieIdx++;
+                    currentItemIndex++; // Increment render position for the movie
+                } else if (!bannerToInsert && bannerIdx >= banners.length) { // If no more movies and no banner to insert, break
+                    break;
+                }
+            }
+        }
+
+
+        function createUserMovieCardElement(movie) {
+            const cardDiv = document.createElement('div');
+            cardDiv.classList.add('movie-card');
+
+            cardDiv.innerHTML = `
+                <img src="${movie.imageUrl}" alt="${movie.name}" onerror="this.onerror=null;this.src='https://via.placeholder.com/300x300?text=Image+Error';">
+                <div class="movie-card-content">
+                    <h3>${movie.name}</h3>
+                    <p>${movie.description}</p>
+                    <a href="${movie.downloadLink}" target="_blank" rel="noopener noreferrer" class="btn download-btn">Download Now</a>
+                </div>
+            `;
+            return cardDiv;
+        }
+
+        function createBannerAdSlot(banner) {
+            const bannerDiv = document.createElement('div');
+            bannerDiv.classList.add('banner-ad-slot');
+            // banner.clickUrl will be undefined if not set
+            if (banner.clickUrl) {
+                bannerDiv.innerHTML = `
+                    <h4>Special Offer!</h4>
+                    <img src="${banner.imageUrl}" alt="Advertisement">
+                    <a href="${banner.clickUrl}" target="_blank" rel="noopener noreferrer">Click Here for Details</a>
+                `;
+            } else {
+                 bannerDiv.innerHTML = `
+                    <h4>Advertisement</h4>
+                    <img src="${banner.imageUrl}" alt="Advertisement">
+                    <p>Explore our featured deals!</p>
+                `;
+            }
+
+            return bannerDiv;
+        }
+
+
+        // --- Initial Load ---
+        checkDeviceAndShowPrompt(); // Check prompt first
+        // fetchUserMovieCards is called by checkDeviceAndShowPrompt or dismissPromptBtn
+
+        // Re-check window size on resize
+        window.addEventListener('resize', () => {
+            const isMobileCurrently = window.innerWidth < 768;
+            const promptIsVisible = desktopPromptOverlay.classList.contains('visible');
+
+            if (isMobileCurrently && !promptIsVisible) {
+                // Transitioned to mobile, show prompt
+                desktopPromptOverlay.classList.add('visible');
+                // Stop loading content if prompt appears
+            } else if (!isMobileCurrently && promptIsVisible) {
+                // Transitioned to desktop, hide prompt and load content
+                desktopPromptOverlay.classList.remove('visible');
+                initializePageContent();
+            } else if (!isMobileCurrently && !promptIsVisible) {
+                // Stayed desktop, make sure content is loaded (e.g., if window was resized from mobile to desktop)
+                if (movieListUser.innerHTML.includes('Loading movies')) { // Only re-fetch if not loaded yet
+                    initializePageContent();
+                }
+            }
+        });
+
+    </script>
+
+</body>
+</html>
